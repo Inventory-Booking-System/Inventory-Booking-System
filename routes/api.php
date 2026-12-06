@@ -40,7 +40,12 @@ Route::get('/signage', function (Request $request) {
         })->orWhere(function($query){
             $query->orWhereDate('start_date_time', '<', Carbon::today())
                    ->where('status_id', '=', 2);
-        })->orderBy('start_date_time', 'asc')->get();
+        })->orderBy('start_date_time', 'asc')->get()->each(function ($loan) {
+            foreach ([$loan, $loan->setup?->loan] as $l) {
+                $l?->user?->makeHidden(['email']);
+                $l?->user_created_by?->makeHidden(['email']);
+            }
+        });
 });
 
 Route::middleware('auth:sanctum')->group(function () {
